@@ -1,0 +1,10 @@
+stop_id,stop_name,location_type,parent_station
+RTM-00002281,Cinq Avenues Longchamp,0,
+RTM-00002296,Cinq Avenues Longchamp,0,
+RTM-00003267,Cinq Avenues,0,
+RTM-ROSE,La Rose,0,
+RTM-FOUR,La Fourragère,0,
+TER-87751008,Marseille-St-Charles,0,
+TER-StopPoint:OCETrain TER-87753418,Istres,0,
+TER-StopPoint:OCECar TER-87753004,Miramas,0,
+TER-87755009,Toulon,0,

@@ -1,0 +1,40 @@
+{{template "debut" .}}
+<main class="sport">
+  <header class="entete-sport">
+    <a class="bouton secondaire" href="/sport">← Retour</a>
+    <h1>{{.Coloc.Nom}}</h1>
+    <a class="bouton secondaire" href="/">Quitter</a>
+  </header>
+
+  {{if .Erreur}}<p class="erreur">{{.Erreur}}</p>{{end}}
+
+  <div class="tuiles">
+    {{range .Donnees.Categories}}
+    <a class="tuile" href="/sport/{{$.Coloc.ID}}/categories/{{.ID}}">
+      {{.Nom}}
+      <small>{{len .Programmes}} programme{{if gt (len .Programmes) 1}}s{{end}}</small>
+    </a>
+    {{end}}
+    <details class="tuile nouvelle">
+      <summary>+ Nouvelle catégorie</summary>
+      <form class="ligne formulaire" method="post" action="/sport/{{.Coloc.ID}}/categories">
+        <input name="nom" maxlength="30" required placeholder="Ex. : Pecs" aria-label="Nom de la catégorie">
+        <button class="bouton">Créer</button>
+      </form>
+    </details>
+  </div>
+
+  <div class="actions-sport">
+    <a class="bouton secondaire" href="/sport/{{.Coloc.ID}}/historique">Historique</a>
+    <details>
+      <summary class="bouton secondaire">Mes temps de repos</summary>
+      <form class="ligne formulaire" method="post" action="/sport/{{.Coloc.ID}}/temps">
+        <input name="temps" value="{{range .Donnees.TempsPredefinis}}{{.}} {{end}}" required
+               aria-label="Temps de repos en secondes, séparés par des espaces">
+        <button class="bouton">Enregistrer</button>
+      </form>
+      <p class="discret">En secondes, séparés par des espaces : 10 à 600 s, 6 durées maximum.</p>
+    </details>
+  </div>
+</main>
+{{template "fin" .}}

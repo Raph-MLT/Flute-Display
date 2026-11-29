@@ -1,0 +1,3 @@
+agency_id,agency_name,agency_url,agency_timezone
+RTM,Marseille,https://www.rtm.fr/,Europe/Paris
+TER,SNCF / TER,https://www.ter.sncf.com/,Europe/Paris

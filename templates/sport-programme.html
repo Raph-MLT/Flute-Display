@@ -1,0 +1,25 @@
+{{template "debut" .}}
+<main class="sport">
+  <header class="entete-sport">
+    <a class="bouton secondaire" href="/sport/{{.Coloc.ID}}/categories/{{.Categorie.ID}}">← Retour</a>
+    <h1>{{.Programme.Nom}}</h1>
+    <a class="bouton secondaire" href="/">Quitter</a>
+  </header>
+
+  <p class="discret">Repos : {{.Programme.Repos}} s entre les séries</p>
+  <ol class="liste-exercices">
+    {{range .Programme.Exercices}}
+    <li><span>{{.Nom}}</span><span>{{.Series}} × {{.Reps}}</span></li>
+    {{end}}
+  </ol>
+
+  <a class="bouton grand" href="/sport/{{.Coloc.ID}}/programmes/{{.Programme.ID}}/seance">Commencer la séance</a>
+  <div class="actions">
+    <a class="bouton secondaire" href="/sport/{{.Coloc.ID}}/programmes/{{.Programme.ID}}/modifier">Modifier</a>
+    <form method="post" action="/sport/{{.Coloc.ID}}/programmes/{{.Programme.ID}}/supprimer"
+          onsubmit="return confirm('Supprimer le programme ' + {{.Programme.Nom}} + ' ?')">
+      <button class="bouton danger">Supprimer</button>
+    </form>
+  </div>
+</main>
+{{template "fin" .}}

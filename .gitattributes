@@ -1,0 +1,6 @@
+# Scripts et fichiers systemd : toujours en fins de ligne Linux (LF),
+# sinon ils ne fonctionnent pas sur le serveur ni sur le Raspberry Pi.
+*.sh       text eol=lf
+*.service  text eol=lf
+*.timer    text eol=lf
+deploy/**  text eol=lf

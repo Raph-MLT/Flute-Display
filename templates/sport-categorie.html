@@ -1,0 +1,33 @@
+{{template "debut" .}}
+<main class="sport">
+  <header class="entete-sport">
+    <a class="bouton secondaire" href="/sport/{{.Coloc.ID}}">← Retour</a>
+    <h1>{{.Categorie.Nom}}</h1>
+    <a class="bouton secondaire" href="/">Quitter</a>
+  </header>
+
+  {{if .Erreur}}<p class="erreur">{{.Erreur}}</p>{{end}}
+
+  <div class="tuiles">
+    {{range .Categorie.Programmes}}
+    <a class="tuile" href="/sport/{{$.Coloc.ID}}/programmes/{{.ID}}">
+      {{.Nom}}
+      <small>{{len .Exercices}} exercice{{if gt (len .Exercices) 1}}s{{end}} · repos {{.Repos}} s</small>
+    </a>
+    {{end}}
+    <a class="tuile nouvelle" href="/sport/{{.Coloc.ID}}/categories/{{.Categorie.ID}}/programmes/nouveau">+ Nouveau programme</a>
+  </div>
+
+  <details>
+    <summary class="bouton secondaire">Gérer la catégorie</summary>
+    <form class="ligne formulaire" method="post" action="/sport/{{.Coloc.ID}}/categories/{{.Categorie.ID}}/modifier">
+      <input name="nom" value="{{.Categorie.Nom}}" maxlength="30" required aria-label="Nom de la catégorie">
+      <button class="bouton secondaire">Renommer</button>
+    </form>
+    <form method="post" action="/sport/{{.Coloc.ID}}/categories/{{.Categorie.ID}}/supprimer"
+          onsubmit="return confirm('Supprimer la catégorie ' + {{.Categorie.Nom}} + ' ? Les ' + {{len .Categorie.Programmes}} + ' programme(s) à l\'intérieur seront aussi supprimés.')">
+      <button class="bouton danger">Supprimer la catégorie</button>
+    </form>
+  </details>
+</main>
+{{template "fin" .}}

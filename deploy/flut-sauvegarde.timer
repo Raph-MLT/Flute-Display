@@ -1,0 +1,13 @@
+# Lance flut-sauvegarde.service chaque nuit vers 3 h 30.
+# À copier dans /etc/systemd/system/ (voir le README).
+
+[Unit]
+Description=Sauvegarde nocturne de Flut Display
+
+[Timer]
+OnCalendar=*-*-* 03:30:00
+# Si le conteneur était éteint à 3 h 30, la sauvegarde se fait au prochain démarrage.
+Persistent=true
+
+[Install]
+WantedBy=timers.target

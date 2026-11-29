@@ -1,0 +1,29 @@
+{{template "debut" .}}
+<main class="page">
+  <h1>{{if .ID}}Modifier le post-it{{else}}Nouveau post-it{{end}}</h1>
+
+  {{if .Erreur}}<p class="erreur">{{.Erreur}}</p>{{end}}
+
+  <form class="formulaire" method="post" action="{{if .ID}}/notes/{{.ID}}/modifier{{else}}/notes{{end}}">
+    <label>Message
+      <textarea name="texte" rows="4" maxlength="200" required>{{.Texte}}</textarea>
+    </label>
+    <label>Signature
+      <input name="signature" maxlength="20" required value="{{.Signature}}" placeholder="Prénom ou initiale">
+    </label>
+    <label>Durée
+      <select name="duree">
+        <option value="0"{{if eq .DureeJours 0}} selected{{end}}>Illimitée</option>
+        <option value="5"{{if eq .DureeJours 5}} selected{{end}}>5 jours</option>
+        <option value="15"{{if eq .DureeJours 15}} selected{{end}}>15 jours</option>
+        <option value="30"{{if eq .DureeJours 30}} selected{{end}}>30 jours</option>
+      </select>
+    </label>
+    <div class="actions">
+      <a class="bouton secondaire" href="/">Annuler</a>
+      <button class="bouton">Enregistrer</button>
+    </div>
+  </form>
+</main>
+{{template "nav" .}}
+{{template "fin" .}}

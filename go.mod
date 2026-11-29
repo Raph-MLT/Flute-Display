@@ -1,0 +1,9 @@
+module flut-display
+
+go 1.27.1
+
+require (
+	github.com/MobilityData/gtfs-realtime-bindings/golang/gtfs v1.1.0
+	github.com/skip2/go-qrcode v0.0.0-20200617195104-da1b6568686e
+	google.golang.org/protobuf v1.36.12
+)

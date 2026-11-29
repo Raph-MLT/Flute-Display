@@ -1,0 +1,51 @@
+{{template "debut" .}}
+{{$retour := printf "/sport/%s/categories/%s" .Coloc.ID .Categorie.ID}}
+{{if .Programme.ID}}{{$retour = printf "/sport/%s/programmes/%s" .Coloc.ID .Programme.ID}}{{end}}
+<main class="sport">
+  <header class="entete-sport">
+    <a class="bouton secondaire" href="{{$retour}}">← Retour</a>
+    <h1>{{if .Programme.ID}}Modifier le programme{{else}}Nouveau programme{{end}}</h1>
+    <a class="bouton secondaire" href="/">Quitter</a>
+  </header>
+
+  {{if .Erreur}}<p class="erreur">{{.Erreur}}</p>{{end}}
+
+  <form class="formulaire" method="post"
+        action="{{if .Programme.ID}}/sport/{{.Coloc.ID}}/programmes/{{.Programme.ID}}/modifier{{else}}/sport/{{.Coloc.ID}}/categories/{{.Categorie.ID}}/programmes{{end}}">
+    <label>Nom du programme
+      <input name="nom" value="{{.Programme.Nom}}" maxlength="50" required>
+    </label>
+    <label>Repos entre les séries (secondes)
+      <input name="repos" type="number" min="10" max="600" value="{{.Programme.Repos}}" required>
+    </label>
+
+    <h2>Exercices</h2>
+    {{/* Les noms des champs (exercices[0][nom]...) sont posés par programme.js. */}}
+    <div id="exercices">
+      {{range .Programme.Exercices}}{{template "ligne-exercice" .}}{{end}}
+    </div>
+    <button type="button" id="ajouter-exercice" class="bouton secondaire">+ Ajouter un exercice</button>
+
+    <div class="actions">
+      <a class="bouton secondaire" href="{{$retour}}">Annuler</a>
+      <button class="bouton">Enregistrer</button>
+    </div>
+  </form>
+
+  <template id="modele-exercice">{{template "ligne-exercice" .ExerciceVide}}</template>
+</main>
+<script src="/static/js/programme.js"></script>
+{{template "fin" .}}
+
+{{define "ligne-exercice"}}
+<div class="exercice">
+  <input data-champ="nom" value="{{.Nom}}" maxlength="50" required placeholder="Exercice" aria-label="Nom de l'exercice">
+  <label>Séries <input data-champ="series" type="number" min="1" max="20" value="{{.Series}}" required></label>
+  <label>Reps <input data-champ="reps" type="number" min="1" max="100" value="{{.Reps}}" required></label>
+  <div class="exercice-boutons">
+    <button type="button" class="bouton secondaire" data-action="monter" aria-label="Monter">↑</button>
+    <button type="button" class="bouton secondaire" data-action="descendre" aria-label="Descendre">↓</button>
+    <button type="button" class="bouton danger" data-action="retirer">Retirer</button>
+  </div>
+</div>
+{{end}}

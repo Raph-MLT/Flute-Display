@@ -1,0 +1,12 @@
+# Une sauvegarde des données de Flut Display (lancée par flut-sauvegarde.timer).
+# À copier dans /etc/systemd/system/ (voir le README).
+
+[Unit]
+Description=Sauvegarde des données de Flut Display
+
+[Service]
+Type=oneshot
+ExecStart=/opt/flut-display/sauvegarde.sh
+Environment=FLUT_DATA=/var/lib/flut-display
+Environment=FLUT_SAUVEGARDE=/mnt/freebox/flut-display
+Environment=FLUT_MONTAGE=/mnt/freebox

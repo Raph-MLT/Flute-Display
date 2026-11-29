@@ -1,0 +1,17 @@
+{{template "debut" .}}
+<main class="sport">
+  <header class="entete-sport">
+    <a class="bouton secondaire" href="/">← Retour</a>
+    <h1>Qui fait son sport ?</h1>
+    <a class="bouton secondaire" href="/">Quitter</a>
+  </header>
+
+  {{if .}}
+  <div class="tuiles">
+    {{range .}}<a class="tuile" href="/sport/{{.ID}}">{{.Nom}}</a>{{end}}
+  </div>
+  {{else}}
+  <p class="discret">Aucun coloc pour l'instant. <a href="/parametres">Ajoute-les dans les Paramètres.</a></p>
+  {{end}}
+</main>
+{{template "fin" .}}

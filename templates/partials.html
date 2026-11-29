@@ -1,0 +1,94 @@
+{{/* Blocs de l'accueil : utilisés dans accueil.html ET renvoyés seuls par /partials/... */}}
+
+{{define "bloc-meteo"}}
+{{/* Fond de toute la page d'accueil : sa couleur suit le temps actuel, jour ou nuit (« Ciel » dans style.css).
+     Il est ici pour être mis à jour avec la météo, sans JS en plus. */}}
+<div class="ciel{{if .}} {{weatherIcon .Actuel.WeatherCode}}{{if eq .Actuel.EstJour 0}} nuit{{end}}{{end}}"></div>
+{{if .}}
+<div class="meteo-jour">
+  <span class="icone {{weatherIcon .Actuel.WeatherCode}}"></span>
+  <span class="meteo-temp">{{temp .Actuel.Temperature}}</span>
+  <div>
+    <div class="meteo-libelle">{{weatherLabel .Actuel.WeatherCode}}</div>
+    <div class="discret">{{.Lieu}} · min {{temp .Aujourdhui.Min}} · max {{temp .Aujourdhui.Max}}</div>
+  </div>
+</div>
+<ul class="meteo-semaine">
+  {{range .Jours}}
+  <li>
+    <span>{{frDate .Date}}</span>
+    <span class="icone {{weatherIcon .Code}}" title="{{weatherLabel .Code}}"></span>
+    <span>{{temp .Min}} / {{temp .Max}}</span>
+  </li>
+  {{end}}
+</ul>
+{{else}}
+<p class="discret">Météo indisponible</p>
+{{end}}
+{{end}}
+
+{{define "bloc-transports"}}
+{{if .}}
+{{/* Une colonne par mode (Métro, Bus, Train), avec son symbole au-dessus */}}
+<div class="transports">
+  {{range .ParMode}}
+  <div class="mode-transport">
+    <div class="mode-titre"><span class="mode-symbole" aria-hidden="true">{{.Symbole}}</span>{{.Nom}}</div>
+    {{range .Groupes}}
+    <div class="groupe-transport">
+      <div class="groupe-titre"><span class="pastille {{.Classe}}">{{.Ligne}}</span><span>{{.Titre}}</span></div>
+      {{range .Departs}}
+      <div class="depart{{if .Supprime}} supprime{{end}}">
+        <span class="dans">{{dans .Reel}}</span>
+        <span class="details">
+          {{.Reel.Format "15:04"}}{{with .Statut}} · <span class="statut">{{.}}</span>{{end}}
+          <span class="badge{{if .TempsReel}} reel{{end}}">{{if .TempsReel}}temps réel{{else}}prévu{{end}}</span>
+        </span>
+        {{if .Destination}}<span class="destination">→ {{.Destination}}{{with .Dessert}} · dessert {{join . ", "}}{{end}}</span>{{end}}
+      </div>
+      {{else}}
+      <p class="discret">Aucun départ prévu</p>
+      {{end}}
+    </div>
+    {{end}}
+  </div>
+  {{end}}
+</div>
+{{else}}
+<h2>Transports</h2>
+<p class="discret">Horaires indisponibles</p>
+{{end}}
+{{end}}
+
+{{define "bloc-notes"}}
+<div class="bloc-titre">
+  <h2>Post-it</h2>
+  <a class="bouton rond" href="/notes/nouvelle" aria-label="Nouveau post-it">+</a>
+</div>
+{{if .}}
+  {{if .Notes}}
+  <div class="postits">
+    {{range .Notes}}
+    {{/* name="postit" : un seul post-it ouvert à la fois (géré par le navigateur) */}}
+    <details class="postit" name="postit">
+      <summary>
+        <span class="postit-texte">{{.Texte}}</span>
+        <span class="postit-signature">{{.Signature}} · {{ilYA .CreeLe}}</span>
+      </summary>
+      <div class="postit-actions">
+        <a class="bouton" href="/notes/{{.ID}}/modifier">Modifier</a>
+        <form method="post" action="/notes/{{.ID}}/supprimer" onsubmit="return confirm('Supprimer ce post-it ?')">
+          <button class="bouton danger">Supprimer</button>
+        </form>
+      </div>
+    </details>
+    {{end}}
+  </div>
+  {{if .Autres}}<p class="discret">+ {{.Autres}} autres</p>{{end}}
+  {{else}}
+  <p class="discret">Aucun post-it. Touchez + pour en écrire un.</p>
+  {{end}}
+{{else}}
+<p class="discret">Post-it indisponibles</p>
+{{end}}
+{{end}}

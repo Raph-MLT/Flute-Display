@@ -1,0 +1,29 @@
+# Service systemd de Flut Display, sur le conteneur LXC du homelab.
+# À copier dans /etc/systemd/system/flut-display.service (voir le README).
+
+[Unit]
+Description=Flut Display (écran du salon)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=flut-display
+Group=flut-display
+ExecStart=/opt/flut-display/flut-display
+Environment=FLUT_PORT=8080
+Environment=FLUT_DATA=/var/lib/flut-display
+# Crée /var/lib/flut-display (appartenant à flut-display) s'il n'existe pas.
+StateDirectory=flut-display
+
+# Redémarre tout seul en cas de plantage (5 s plus tard).
+Restart=always
+RestartSec=5
+
+# Sécurité : le programme ne peut écrire que dans /var/lib/flut-display (et un /tmp privé).
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

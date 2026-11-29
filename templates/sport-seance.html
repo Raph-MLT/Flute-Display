@@ -1,0 +1,67 @@
+{{template "debut" .}}
+{{$retour := printf "/sport/%s/programmes/%s" .Coloc.ID .Programme.ID}}
+<main class="seance" data-coloc="{{.Coloc.ID}}" data-pas="{{.PasSecondes}}">
+  {{/* Le programme en JSON : seance.js le lit, puis toute la séance se passe sans recharger. */}}
+  <script type="application/json" id="programme">{{.Programme}}</script>
+
+  <section id="ecran-depart" class="ecran">
+    <h1 class="nom-exercice">{{.Programme.Nom}}</h1>
+    <p class="reps">{{len .Programme.Exercices}} exercices · repos {{.Programme.Repos}} s</p>
+    <button class="bouton seance enorme" id="commencer">Commencer</button>
+    <a class="bouton secondaire seance" href="{{$retour}}">← Retour</a>
+  </section>
+
+  <section id="ecran-exercice" class="ecran" hidden>
+    <button class="bouton secondaire seance coin" id="pause">⏸ Pause</button>
+    <p id="serie" class="serie"></p>
+    <h1 id="nom-exercice" class="nom-exercice"></h1>
+    <p id="reps" class="reps"></p>
+    <button class="bouton seance enorme" id="serie-faite">✓ Série faite</button>
+    <button class="bouton secondaire seance" id="passer">Passer l'exercice</button>
+    <p id="ensuite" class="discret ensuite"></p>
+  </section>
+
+  <section id="ecran-repos" class="ecran" hidden>
+    <button class="bouton secondaire seance coin" id="pause-repos">⏸ Pause</button>
+    <p class="serie">Repos</p>
+    <div class="minuteur">
+      <button class="bouton secondaire seance" id="moins">−{{.PasSecondes}} s</button>
+      <div class="cercle-conteneur">
+        <svg class="cercle" viewBox="0 0 100 100" aria-hidden="true">
+          <circle class="cercle-fond" cx="50" cy="50" r="45"/>
+          <circle class="cercle-reste" id="cercle-reste" cx="50" cy="50" r="45" pathLength="100"/>
+        </svg>
+        <div class="temps" id="temps-repos" role="timer"></div>
+      </div>
+      <button class="bouton secondaire seance" id="plus">+{{.PasSecondes}} s</button>
+    </div>
+    <div class="temps-predefinis">
+      {{range .Donnees.TempsPredefinis}}
+      <button class="bouton secondaire seance" data-secondes="{{.}}">{{.}} s</button>
+      {{end}}
+    </div>
+    <button class="bouton seance" id="passer-repos">Passer le repos</button>
+    <p id="ensuite-repos" class="ensuite"></p>
+  </section>
+
+  <section id="ecran-pause" class="ecran" hidden>
+    <h1 class="nom-exercice">En pause</h1>
+    <button class="bouton seance enorme" id="reprendre">Reprendre</button>
+    <button class="bouton danger seance" id="terminer">Terminer la séance</button>
+  </section>
+
+  <section id="ecran-recap" class="ecran" hidden>
+    <h1 class="nom-exercice">Séance terminée</h1>
+    <p id="duree" class="reps"></p>
+    <ul id="recap" class="liste-exercices"></ul>
+    <p id="envoi" class="ensuite"></p>
+    <button class="bouton seance" id="reessayer" hidden>Réessayer l'envoi</button>
+    <div class="actions">
+      <a class="bouton secondaire seance" href="{{$retour}}">Retour au programme</a>
+      <a class="bouton seance" href="/">Quitter</a>
+    </div>
+  </section>
+</main>
+<script src="/static/js/minuteur.js"></script>
+<script src="/static/js/seance.js"></script>
+{{template "fin" .}}

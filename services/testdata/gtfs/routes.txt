@@ -1,0 +1,5 @@
+route_id,agency_id,route_short_name,route_long_name,route_type
+RTM-116,RTM,M1,La Rose - La Fourragère,1
+RTM-7,RTM,1,Bus qui passe aussi à Cinq Avenues,3
+TER-A,TER,,Marseille - Miramas Via Cote Bleue,2
+TER-B,TER,,Marseille - Toulon - Hyeres,2

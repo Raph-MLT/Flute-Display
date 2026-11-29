@@ -1,0 +1,66 @@
+{{template "debut" .}}
+<main class="accueil">
+  {{/* En haut : QR code Wi-Fi à gauche, heure et date au milieu, raccourcis à droite */}}
+  <header class="entete">
+    <div>
+      {{if .Wifi.SSID}}
+      <button class="qr-mini" id="qr-ouvrir" aria-label="Afficher le QR code du Wi-Fi en grand">
+        <img src="/qrcode-wifi.png" alt="" width="96" height="96">
+        <span>Wi-Fi invités</span>
+      </button>
+      {{end}}
+    </div>
+    <div class="horloge">
+      <div id="heure" class="heure">{{.Maintenant.Format "15:04"}}</div>
+      <div id="date" class="date">{{frDate .Maintenant}}</div>
+    </div>
+    <nav class="raccourcis">
+      {{/* Le texte devient le temps restant quand le Pomodoro tourne (pomodoro.js) */}}
+      <button class="raccourci" id="onglet-pomodoro" data-phase="travail">⏱ <span id="onglet-pomodoro-texte">Pomodoro</span></button>
+      <a class="raccourci" href="/sport">Sport</a>
+      <a class="raccourci" href="/parametres" aria-label="Paramètres">⚙</a>
+    </nav>
+  </header>
+
+  <section id="bloc-notes" class="zone-notes">{{template "bloc-notes" .Notes}}</section>
+  <section id="bloc-transports" class="zone-transports">{{template "bloc-transports" .Transports}}</section>
+  {{/* Contient aussi le fond de l'accueil, qui suit la météo (div .ciel) */}}
+  <section id="bloc-meteo" class="zone-meteo">{{template "bloc-meteo" .Meteo}}</section>
+</main>
+
+{{if .Wifi.SSID}}
+<dialog id="qr-grand" class="qr-grand">
+  <img src="/qrcode-wifi.png" alt="QR code du Wi-Fi invités" width="600" height="600">
+  <p>Wi-Fi : <strong>{{.Wifi.SSID}}</strong> · touchez pour fermer</p>
+</dialog>
+{{end}}
+
+{{/* Pomodoro : fenêtre ouverte par le raccourci, remplie et mise à jour par pomodoro.js */}}
+<dialog id="fenetre-pomodoro" class="fenetre">
+  <section id="bloc-pomodoro" class="pomodoro" data-phase="travail">
+    <div class="bloc-titre">
+      <h2>Pomodoro</h2>
+      <span id="pomodoro-phase" class="discret"></span>
+    </div>
+    <div class="pomodoro-ligne">
+      <div id="pomodoro-temps" class="pomodoro-temps" role="timer">–:––</div>
+      <button class="bouton" id="pomodoro-principal">▶ Démarrer</button>
+      <button class="bouton secondaire" id="pomodoro-reinitialiser" aria-label="Réinitialiser">↺</button>
+    </div>
+    <form method="dialog"><button class="bouton secondaire fermer">Fermer</button></form>
+  </section>
+</dialog>
+
+{{/* Diaporama : caché au départ, affiché par diaporama.js si activé dans les Paramètres */}}
+<div id="diaporama" class="diaporama" hidden>
+  <img id="diapo-a" class="diapo" alt="">
+  <img id="diapo-b" class="diapo" alt="">
+  <a class="bouton secondaire diaporama-sport" href="/sport">Sport</a>
+  <div id="diaporama-heure" class="diaporama-heure"></div>
+</div>
+
+<script src="/static/js/accueil.js"></script>
+<script src="/static/js/diaporama.js"></script>
+<script src="/static/js/minuteur.js"></script>
+<script src="/static/js/pomodoro.js"></script>
+{{template "fin" .}}

@@ -1,0 +1,30 @@
+{{template "debut" .}}
+<main class="sport">
+  <header class="entete-sport">
+    <a class="bouton secondaire" href="/sport/{{.Coloc.ID}}">← Retour</a>
+    <h1>Historique de {{.Coloc.Nom}}</h1>
+    <a class="bouton secondaire" href="/">Quitter</a>
+  </header>
+
+  {{if .Seances}}
+  <ul class="historique">
+    {{range .Seances}}
+    <li>
+      <div>
+        <strong>{{.ProgrammeNom}}</strong> <span class="discret">· {{.CategorieNom}}</span>
+        <div class="discret">
+          {{frDate .Debut}} à {{.Debut.Format "15:04"}} · {{duree .Debut .Fin}} · {{.TotalFaites}} / {{.TotalPrevues}} séries
+        </div>
+      </div>
+      <form method="post" action="/sport/{{$.Coloc.ID}}/seances/{{.ID}}/supprimer"
+            onsubmit="return confirm('Supprimer cette séance de l\'historique ?')">
+        <button class="bouton danger">Supprimer</button>
+      </form>
+    </li>
+    {{end}}
+  </ul>
+  {{else}}
+  <p class="discret">Aucune séance pour l'instant.</p>
+  {{end}}
+</main>
+{{template "fin" .}}

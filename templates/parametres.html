@@ -1,0 +1,148 @@
+{{template "debut" .}}
+<main class="page">
+  <h1>Paramètres</h1>
+
+  {{/* Chaque section a son propre formulaire ; .Erreurs donne le message d'erreur de la section. */}}
+
+  <section id="colocs" class="section formulaire">
+    <h2>Colocs</h2>
+    {{with index .Erreurs "colocs"}}<p class="erreur">{{.}}</p>{{end}}
+
+    {{range .Settings.Colocs}}
+    <div class="ligne-coloc">
+      <form method="post" action="/parametres/colocs/{{.ID}}/modifier">
+        <input name="nom" value="{{.Nom}}" maxlength="30" required aria-label="Prénom">
+        <button class="bouton secondaire">Renommer</button>
+      </form>
+      {{/* html/template transforme .Nom en chaîne JavaScript sûre, même avec une apostrophe */}}
+      <form method="post" action="/parametres/colocs/{{.ID}}/supprimer"
+            onsubmit="return confirm('Supprimer ' + {{.Nom}} + ' ? Ses programmes de sport seront aussi supprimés (son historique est gardé).')">
+        <button class="bouton danger">Supprimer</button>
+      </form>
+    </div>
+    {{else}}
+    <p class="discret">Aucun coloc pour l'instant.</p>
+    {{end}}
+
+    <form class="ligne" method="post" action="/parametres/colocs">
+      <input name="nom" maxlength="30" required placeholder="Prénom" aria-label="Prénom du nouveau coloc">
+      <button class="bouton">Ajouter</button>
+    </form>
+  </section>
+
+  <section id="affichage" class="section formulaire">
+    <h2>Affichage de l'accueil</h2>
+    {{with index .Erreurs "affichage"}}<p class="erreur">{{.}}</p>{{end}}
+    <form method="post" action="/parametres/affichage">
+      <label>Mode
+        <select name="affichage">
+          <option value="infos"{{if eq .Settings.Affichage "infos"}} selected{{end}}>Infos</option>
+          <option value="diaporama"{{if eq .Settings.Affichage "diaporama"}} selected{{end}}>Diaporama photos</option>
+        </select>
+      </label>
+      <label>Durée par photo (secondes)
+        <input name="intervalle" type="number" min="3" max="60" value="{{.Settings.DiaporamaIntervalleSec}}" required>
+      </label>
+      <button class="bouton">Enregistrer</button>
+    </form>
+  </section>
+
+  <section id="photos" class="section formulaire">
+    <h2>Photos du diaporama</h2>
+    {{with index .Erreurs "photos"}}<p class="erreur">{{.}}</p>{{end}}
+    {{if and (eq .Settings.Affichage "diaporama") (not .Photos)}}
+    <p class="avertissement">Le diaporama est activé mais il n'y a aucune photo : l'accueil affiche les infos.</p>
+    {{end}}
+    <form method="post" action="/parametres/photos" enctype="multipart/form-data">
+      <label>Ajouter des photos (JPEG, PNG ou WebP · 15 Mo max chacune · 10 par envoi)
+        <input type="file" name="photos" accept="image/*" multiple required>
+      </label>
+      <button class="bouton">Envoyer</button>
+    </form>
+    {{if .Photos}}
+    <div class="miniatures">
+      {{range .Photos}}
+      <figure>
+        <img src="/photos/{{.}}" alt="" loading="lazy">
+        <form method="post" action="/parametres/photos/{{.}}/supprimer" onsubmit="return confirm('Supprimer cette photo ?')">
+          <button class="bouton danger">Supprimer</button>
+        </form>
+      </figure>
+      {{end}}
+    </div>
+    {{end}}
+  </section>
+
+  <section id="wifi" class="section formulaire">
+    <h2>Wi-Fi invités</h2>
+    {{with index .Erreurs "wifi"}}<p class="erreur">{{.}}</p>{{end}}
+    <p class="avertissement">Le QR code sera visible par tous ceux qui passent dans le salon : utilisez de préférence un réseau invité.</p>
+    <form method="post" action="/parametres/wifi">
+      <label>Nom du réseau (SSID)
+        <input name="ssid" maxlength="32" value="{{.Settings.Wifi.SSID}}" autocomplete="off">
+      </label>
+      <label>Mot de passe
+        <input name="motDePasse" maxlength="63" value="{{.Settings.Wifi.MotDePasse}}" autocomplete="off">
+      </label>
+      <label>Sécurité
+        <select name="securite">
+          <option value="WPA"{{if eq .Settings.Wifi.Securite "WPA"}} selected{{end}}>WPA / WPA2</option>
+          <option value="WEP"{{if eq .Settings.Wifi.Securite "WEP"}} selected{{end}}>WEP</option>
+          <option value="nopass"{{if eq .Settings.Wifi.Securite "nopass"}} selected{{end}}>Aucune</option>
+        </select>
+      </label>
+      <p class="discret">Laisse le nom vide pour ne pas afficher de QR code sur l'accueil.</p>
+      <button class="bouton">Enregistrer</button>
+    </form>
+    {{if .Settings.Wifi.SSID}}
+    <img class="qr-apercu" src="/qrcode-wifi.png" alt="Aperçu du QR code Wi-Fi" width="240" height="240">
+    {{end}}
+  </section>
+
+  <section id="timers" class="section formulaire">
+    <h2>Timers</h2>
+    {{with index .Erreurs "timers"}}<p class="erreur">{{.}}</p>{{end}}
+    <form method="post" action="/parametres/timers">
+      <label>Sport : boutons +/− du timer de repos
+        <select name="pas">
+          {{range $pas := list 5 10 15 30}}
+          <option value="{{$pas}}"{{if eq $pas $.Settings.Timer.PasSecondes}} selected{{end}}>{{$pas}} secondes</option>
+          {{end}}
+        </select>
+      </label>
+      <label>Pomodoro : travail (minutes)
+        <input name="travail" type="number" min="1" max="120" value="{{.Settings.Pomodoro.TravailMin}}" required>
+      </label>
+      <label>Pomodoro : pause (minutes)
+        <input name="pause" type="number" min="1" max="60" value="{{.Settings.Pomodoro.PauseMin}}" required>
+      </label>
+      <label>Pomodoro : grande pause (minutes)
+        <input name="grandePause" type="number" min="1" max="120" value="{{.Settings.Pomodoro.GrandePauseMin}}" required>
+      </label>
+      <label>Pomodoro : cycles de travail avant la grande pause
+        <input name="cycles" type="number" min="1" max="10" value="{{.Settings.Pomodoro.CyclesAvantGrandePause}}" required>
+      </label>
+      <p class="discret">Les nouvelles durées du Pomodoro comptent à partir de la phase suivante (ou après ↺).</p>
+      <button class="bouton">Enregistrer</button>
+    </form>
+  </section>
+
+  <section id="meteo" class="section formulaire">
+    <h2>Météo</h2>
+    {{with index .Erreurs "meteo"}}<p class="erreur">{{.}}</p>{{end}}
+    <form method="post" action="/parametres/meteo">
+      <label>Nom du lieu
+        <input name="nomLieu" maxlength="50" value="{{.Settings.Meteo.NomLieu}}" required>
+      </label>
+      <label>Latitude
+        <input name="latitude" inputmode="decimal" value="{{.Settings.Meteo.Latitude}}" required>
+      </label>
+      <label>Longitude
+        <input name="longitude" inputmode="decimal" value="{{.Settings.Meteo.Longitude}}" required>
+      </label>
+      <button class="bouton">Enregistrer</button>
+    </form>
+  </section>
+</main>
+{{template "nav" .}}
+{{template "fin" .}}

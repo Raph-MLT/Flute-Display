@@ -1,0 +1,779 @@
+/* Flut Display — feuille de style unique.
+
+   Sommaire
+   1. Variables
+   2. Base
+   3. Composants : boutons, formulaires, messages, blocs, barre d'onglets
+   4. Accueil : ciel (fond météo), grille, en-tête, post-it, transports, météo, Pomodoro
+   5. Diaporama
+   6. Paramètres
+   7. Sport : tuiles, programme, historique
+   8. Séance : écrans, minuteur de repos
+   9. Petits écrans (téléphone, moins de 900 px)
+   10. Icônes météo
+
+   Règle : les couleurs, rayons et espacements passent par les variables de la section 1. */
+
+
+/* ===== 1. Variables ===== */
+:root {
+  /* Couleurs : fond presque noir, surfaces un peu plus claires, un seul accent bleu mer. */
+  --fond: #0d1014;
+  --surface: #161b21;       /* blocs, sections, tuiles */
+  --surface-haute: #222a33; /* boutons secondaires */
+  --bord: #29313a;
+  --texte: #e6ebf0;
+  --discret: #8b97a4;
+  --accent: #2b9ad3;
+  --danger: #c9534f;
+  --attention: #d8b25a;
+  --succes: #6dbb7c;
+
+  /* Formes et espacements */
+  --rayon: 20px;
+  --rayon-petit: 12px;
+  --espace: 24px;
+  --espace-petit: 12px;
+  --tactile: 64px;          /* hauteur minimum d'une zone qu'on touche */
+  --nav: 88px;              /* hauteur de la barre d'onglets */
+
+  color-scheme: dark;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif;
+}
+
+
+/* ===== 2. Base ===== */
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--fond);
+  color: var(--texte);
+  font-size: 24px;
+  line-height: 1.3;
+}
+
+h1 { margin: 0 0 16px; font-size: 48px; }
+/* Titres de bloc : petits, gris, en capitales. */
+h2 {
+  margin: 0 0 16px;
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--discret);
+  text-transform: uppercase;
+  letter-spacing: .08em;
+}
+a { color: var(--accent); }
+
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+/* L'attribut hidden doit gagner même sur un .bouton (display: inline-flex). */
+[hidden] { display: none !important; }
+
+/* <details> sans le petit triangle (post-it, tuiles du sport). */
+details summary { list-style: none; cursor: pointer; }
+details summary::-webkit-details-marker { display: none; }
+details > form, details > p { margin-top: 16px; }
+
+.discret { color: var(--discret); }
+
+/* Écran tactile sans souris (l'écran du salon) : pas de curseur. Ne change rien sur un PC ou un téléphone. */
+@media (hover: none) and (pointer: coarse) {
+  * { cursor: none !important; }
+}
+
+
+/* ===== 3. Composants ===== */
+
+/* --- Boutons (64 px de haut minimum pour le tactile) --- */
+.bouton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--tactile);
+  padding: 0 32px;
+  border: 0;
+  border-radius: var(--rayon-petit);
+  background: var(--accent);
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+.bouton:active { filter: brightness(.85); } /* retour visuel quand on appuie */
+.bouton.secondaire { background: var(--surface-haute); color: var(--texte); }
+.bouton.danger { background: var(--danger); }
+.bouton.rond { width: var(--tactile); padding: 0; border-radius: 50%; font-size: 40px; }
+
+/* --- Formulaires (pensés pour le téléphone) --- */
+.formulaire label { display: block; margin-bottom: 20px; font-weight: 600; }
+.formulaire input,
+.formulaire textarea,
+.formulaire select {
+  display: block;
+  width: 100%;
+  min-height: var(--tactile);
+  margin-top: 8px;
+  padding: 12px 16px;
+  border: 1px solid var(--bord);
+  border-radius: var(--rayon-petit);
+  background: var(--surface);
+  color: var(--texte);
+  font: inherit;
+  font-weight: 400;
+}
+.formulaire textarea { resize: vertical; }
+
+/* Rangée de boutons qui se partagent la largeur. */
+.actions { display: flex; flex-wrap: wrap; gap: 16px; }
+.actions .bouton,
+.actions form { flex: 1; }
+.actions form { display: flex; }
+.actions form .bouton { flex: 1; }
+
+/* --- Messages --- */
+.erreur {
+  padding: 16px;
+  border-left: 4px solid var(--danger);
+  border-radius: var(--rayon-petit);
+  background: #2a1719;
+  color: #f3d4d4;
+}
+.avertissement {
+  padding: 12px 16px;
+  border-left: 4px solid var(--attention);
+  border-radius: var(--rayon-petit);
+  background: #26221a;
+}
+
+/* --- Sections (paramètres) --- */
+.section {
+  margin-bottom: var(--espace);
+  padding: 28px;
+  border-radius: var(--rayon);
+  background: var(--surface);
+}
+.section input { background: var(--fond); }
+
+/* --- Fenêtre par-dessus la page (Pomodoro de l'accueil) --- */
+.fenetre {
+  width: min(640px, 92vw);
+  padding: 32px;
+  border: 0;
+  border-radius: var(--rayon);
+  background: var(--surface);
+  color: var(--texte);
+}
+.fenetre::backdrop { background: rgba(0, 0, 0, .6); }
+
+/* Titre d'un bloc avec, à droite, une info ou un bouton. */
+.bloc-titre {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+.bloc-titre h2 { margin: 0; }
+
+/* --- Barre d'onglets, en bas de l'écran --- */
+.onglets {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--nav);
+  display: flex;
+  justify-content: center;
+  gap: var(--espace);
+  padding: var(--espace-petit);
+  background: var(--fond);
+  border-top: 1px solid var(--bord);
+}
+.onglets a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--tactile);
+  min-width: 120px;
+  padding: 0 28px;
+  border-radius: var(--rayon-petit);
+  color: var(--discret);
+  font-size: 26px;
+  text-decoration: none;
+}
+.onglets a:active { background: var(--surface); }
+.onglets a.petit { min-width: 0; font-size: 22px; }
+.onglets a[aria-label] { font-size: 36px; }
+
+/* --- Pages simples (erreurs, formulaires) : lisibles sur téléphone --- */
+.page {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: var(--espace) 16px calc(var(--nav) + var(--espace));
+}
+
+
+/* ===== 4. Accueil ===== */
+
+/* Toutes les tailles de l'accueil sont en « unités » : 1 unité = 1 px sur un écran 1920×1080
+   (l'écran du salon). Sur un écran plus petit ou plus grand, tout grandit ou rapetisse
+   ensemble : la page garde le même dessin et ne déborde jamais. */
+:root { --u: min(100vw / 1920, 100vh / 1080); }
+
+/* --- Ciel : le fond de la page suit la météo actuelle, avec une version nuit ---
+   La div .ciel est dans le bloc météo (partials.html) et couvre tout l'écran, derrière le reste.
+   Les teintes restent assez foncées pour que le texte blanc se lise bien. */
+.ciel {
+  --haut: #1d2733;
+  --bas: #2b3a4a;
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(180deg, var(--haut), var(--bas));
+}
+.ciel.degage                             { --haut: #18508c; --bas: #2b78b8; }
+.ciel.degage.nuit                        { --haut: #0b1630; --bas: #1a2a4f; }
+.ciel.nuageux                            { --haut: #3a5068; --bas: #566d84; }
+.ciel.nuageux.nuit                       { --haut: #1a232e; --bas: #2a3644; }
+.ciel.brouillard                         { --haut: #4a545e; --bas: #66717b; }
+.ciel.brouillard.nuit                    { --haut: #22282e; --bas: #343c44; }
+.ciel:is(.bruine, .pluie, .averses)      { --haut: #2c3d50; --bas: #41556a; }
+.ciel:is(.bruine, .pluie, .averses).nuit { --haut: #151e29; --bas: #22303f; }
+.ciel:is(.neige, .averses-neige)         { --haut: #4a5d72; --bas: #627589; }
+.ciel:is(.neige, .averses-neige).nuit    { --haut: #232c37; --bas: #36424f; }
+.ciel.orage                              { --haut: #2a2540; --bas: #433a5c; }
+.ciel.orage.nuit                         { --haut: #15122a; --bas: #272140; }
+
+/* --- Grille : tient sur 1920×1080 sans défilement, sans cadres entre les zones ---
+   En haut l'en-tête, au milieu post-it (gauche) et transports (droite), en bas la météo. */
+.accueil {
+  /* Couleurs adaptées au fond coloré */
+  --texte: #fff;
+  --discret: rgba(255, 255, 255, .78);
+  --bord: rgba(255, 255, 255, .2);
+
+  height: 100vh;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    "entete entete"
+    "notes transports"
+    "meteo meteo";
+  gap: calc(28 * var(--u)) calc(56 * var(--u));
+  padding: calc(28 * var(--u)) calc(40 * var(--u));
+  color: var(--texte);
+  font-size: calc(24 * var(--u));
+  text-shadow: 0 1px calc(3 * var(--u)) rgba(0, 0, 0, .25);
+}
+.accueil h2 { margin-bottom: calc(16 * var(--u)); font-size: calc(22 * var(--u)); }
+.entete { grid-area: entete; }
+/* overflow: hidden : une zone trop remplie est coupée au lieu de passer sur sa voisine. */
+.zone-notes { grid-area: notes; min-height: 0; overflow: hidden; }
+.zone-transports { grid-area: transports; min-height: 0; overflow: hidden; }
+.zone-meteo { grid-area: meteo; }
+.accueil .bouton.rond {
+  width: calc(64 * var(--u));
+  min-height: calc(64 * var(--u));
+  background: rgba(255, 255, 255, .2);
+  font-size: calc(40 * var(--u));
+}
+
+/* --- En-tête : QR code à gauche, heure et date au milieu, raccourcis à droite --- */
+.entete {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: start;
+}
+.horloge { text-align: center; }
+.heure {
+  font-size: calc(150 * var(--u));
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.date { font-size: calc(36 * var(--u)); color: var(--discret); }
+
+.raccourcis { display: flex; justify-content: flex-end; gap: calc(10 * var(--u)); }
+.raccourci {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(8 * var(--u));
+  min-height: calc(56 * var(--u));
+  padding: 0 calc(20 * var(--u));
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .14);
+  color: var(--texte);
+  font: inherit;
+  font-size: calc(20 * var(--u));
+  text-decoration: none;
+  cursor: pointer;
+}
+.raccourci:active { background: rgba(255, 255, 255, .28); }
+.raccourci[aria-label] { font-size: calc(28 * var(--u)); }
+/* Pomodoro en cours : pastille de la couleur de la phase + temps restant. */
+.raccourci.en-cours { font-variant-numeric: tabular-nums; }
+.raccourci.en-cours::before {
+  content: "";
+  width: calc(12 * var(--u));
+  height: calc(12 * var(--u));
+  border-radius: 50%;
+  background: var(--phase);
+}
+
+/* --- QR code Wi-Fi : petit en haut à gauche, en grand quand on le touche --- */
+.qr-mini {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(4 * var(--u));
+  padding: calc(8 * var(--u));
+  border: 0;
+  border-radius: var(--rayon-petit);
+  background: #fff;
+  color: #111;
+  font: inherit;
+  font-size: calc(14 * var(--u));
+  text-shadow: none;
+  cursor: pointer;
+}
+.qr-mini img { display: block; width: calc(96 * var(--u)); height: calc(96 * var(--u)); }
+.qr-grand {
+  padding: calc(32 * var(--u));
+  border: 0;
+  border-radius: var(--rayon);
+  background: #fff;
+  color: #111;
+  text-align: center;
+}
+.qr-grand::backdrop { background: rgba(0, 0, 0, .8); }
+.qr-grand img { display: block; width: min(calc(600 * var(--u)), 80vh); height: auto; margin: 0 auto; }
+
+/* --- Post-it : 2 rangées de 4 = 8 post-it (voir maxNotesAccueil) --- */
+.postits {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-rows: calc(168 * var(--u));
+  gap: calc(18 * var(--u));
+}
+.postit {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--rayon-petit);
+  background: #f1e4a6;
+  color: #26241f;
+  text-shadow: none;
+  box-shadow: 0 calc(2 * var(--u)) calc(8 * var(--u)) rgba(0, 0, 0, .25);
+}
+/* 5 teintes pastel qui tournent. */
+.postit:nth-child(5n+2) { background: #eecbd6; }
+.postit:nth-child(5n+3) { background: #cde4c6; }
+.postit:nth-child(5n+4) { background: #c9dbec; }
+.postit:nth-child(5n+5) { background: #efd3b2; }
+.postit summary {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 100%;
+  padding: calc(16 * var(--u)) calc(18 * var(--u));
+}
+.postit-texte {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4; /* texte trop long : coupé avec « … » */
+  overflow: hidden;
+  font-size: calc(22 * var(--u));
+  line-height: 1.25;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.postit-signature { font-size: calc(18 * var(--u)); opacity: .65; }
+/* Post-it ouvert : boutons Modifier / Supprimer par-dessus le bas du post-it. */
+.postit-actions {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  gap: calc(8 * var(--u));
+  padding: calc(8 * var(--u));
+  background: rgba(0, 0, 0, .6);
+}
+.postit-actions form { display: flex; flex: 1; }
+.postit-actions .bouton { flex: 1; min-height: calc(56 * var(--u)); padding: 0 calc(8 * var(--u)); font-size: calc(20 * var(--u)); }
+
+/* --- Transports : une colonne par mode (Métro, Bus, Train), symbole et nom au-dessus --- */
+.transports {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: calc(32 * var(--u));
+}
+.mode-titre {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: calc(12 * var(--u));
+  font-size: calc(22 * var(--u));
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+}
+.mode-symbole { font-size: calc(40 * var(--u)); line-height: 1.1; text-shadow: none; }
+.groupe-transport + .groupe-transport { margin-top: calc(20 * var(--u)); }
+.groupe-titre {
+  display: flex;
+  align-items: center;
+  gap: calc(10 * var(--u));
+  margin-bottom: calc(6 * var(--u));
+  font-size: calc(18 * var(--u));
+  color: var(--discret);
+}
+/* Pastille de ligne, aux couleurs du réseau. */
+.pastille {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  min-width: calc(48 * var(--u));
+  height: calc(34 * var(--u));
+  padding: 0 calc(8 * var(--u));
+  border-radius: calc(8 * var(--u));
+  font-weight: 700;
+  color: #fff;
+  text-shadow: none;
+}
+.pastille.metro { background: #2b6cb0; }
+.pastille.car { background: #c97a2e; }
+.pastille.ter { background: #3a7d44; }
+.depart { padding: calc(6 * var(--u)) 0; border-top: 1px solid var(--bord); }
+.dans { display: block; font-size: calc(28 * var(--u)); font-weight: 700; }
+.details, .destination { display: block; font-size: calc(18 * var(--u)); color: var(--discret); }
+.statut { color: #ffd77a; }
+.badge { margin-left: calc(4 * var(--u)); padding: 0 calc(6 * var(--u)); border: 1px solid var(--bord); border-radius: calc(6 * var(--u)); font-size: calc(15 * var(--u)); }
+.badge.reel { border-color: #9be3a8; color: #9be3a8; }
+.depart.supprime .dans { color: #ffb3b0; text-decoration: line-through; }
+
+/* --- Météo, en bas : le temps du jour en grand, la semaine en plus petit --- */
+.zone-meteo {
+  display: flex;
+  align-items: center;
+  gap: calc(56 * var(--u));
+  padding-top: calc(20 * var(--u));
+  border-top: 1px solid var(--bord);
+}
+.meteo-jour { display: flex; flex-shrink: 0; align-items: center; gap: calc(20 * var(--u)); }
+.meteo-jour .icone { font-size: calc(80 * var(--u)); line-height: 1; text-shadow: none; }
+.meteo-temp { font-size: calc(64 * var(--u)); font-weight: 700; line-height: 1; }
+.meteo-libelle { font-size: calc(28 * var(--u)); font-weight: 600; }
+.meteo-jour .discret { font-size: calc(20 * var(--u)); }
+.meteo-semaine {
+  flex: 1;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: calc(16 * var(--u));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.meteo-semaine li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(2 * var(--u));
+  font-size: calc(20 * var(--u));
+  color: var(--discret);
+  text-align: center;
+}
+.meteo-semaine .icone { font-size: calc(34 * var(--u)); line-height: 1.2; text-shadow: none; }
+
+/* --- Pomodoro (dans sa fenêtre) : la couleur suit la phase (pomodoro.js change data-phase) --- */
+[data-phase] { --phase: #d98080; }               /* travail : rouge doux */
+[data-phase="pause"],
+[data-phase="grandePause"] { --phase: var(--succes); }
+.pomodoro .bloc-titre { margin-bottom: calc(8 * var(--u)); }
+#pomodoro-phase { color: var(--phase); font-weight: 600; }
+.pomodoro-ligne { display: flex; align-items: center; gap: calc(16 * var(--u)); margin-bottom: var(--espace); }
+.pomodoro-temps {
+  flex: 1;
+  font-size: calc(72 * var(--u));
+  font-weight: 700;
+  line-height: 1;
+  color: var(--phase);
+  font-variant-numeric: tabular-nums;
+}
+#pomodoro-principal { min-width: calc(160 * var(--u)); }
+#pomodoro-reinitialiser { width: var(--tactile); padding: 0; font-size: calc(32 * var(--u)); }
+.fermer { width: 100%; }
+
+
+/* ===== 5. Diaporama : par-dessus l'accueil, en plein écran ===== */
+.diaporama { position: fixed; inset: 0; z-index: 10; background: #000; }
+.diapo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain; /* photo entière, bandes noires si besoin */
+  opacity: 0;
+  transition: opacity 1.5s;
+}
+.diapo.visible { opacity: 1; }
+.diaporama-sport { position: absolute; top: var(--espace); right: var(--espace); opacity: .85; }
+.diaporama-heure {
+  position: absolute;
+  right: 32px;
+  bottom: var(--espace);
+  font-size: 64px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 2px 12px #000;
+}
+/* Le Pomodoro, s'il tourne, reste visible dans un coin du diaporama (son raccourci, en plus grand). */
+body.diaporama-actif #onglet-pomodoro.en-cours {
+  position: fixed;
+  left: var(--espace);
+  bottom: var(--espace);
+  z-index: 20;
+  min-height: 80px;
+  font-size: 40px;
+  background: rgba(0, 0, 0, .55);
+}
+
+
+/* ===== 6. Paramètres ===== */
+
+/* Un champ + son bouton sur une ligne ; passe à la ligne si l'écran est étroit. */
+.ligne { display: flex; flex: 1 1 280px; gap: var(--espace-petit); align-items: center; }
+.ligne input { flex: 1; min-width: 0; margin-top: 0; }
+
+/* Un coloc par ligne. Ses 2 formulaires « disparaissent » de la mise en page : champ et boutons
+   se partagent la ligne. Étroit (téléphone) : le champ seul en haut, les boutons dessous. */
+.ligne-coloc {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espace-petit);
+  margin-bottom: 16px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--bord);
+}
+.ligne-coloc form { display: contents; }
+.ligne-coloc input { flex: 1 1 240px; min-width: 0; margin-top: 0; }
+.ligne-coloc .bouton { flex: 1 0 auto; }
+
+.qr-apercu { display: block; margin-top: 16px; border-radius: var(--rayon-petit); background: #fff; }
+
+/* Miniatures des photos du diaporama */
+.miniatures {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); /* au moins 2 par ligne sur téléphone */
+  gap: 16px;
+  margin-top: var(--espace);
+}
+.miniatures figure { margin: 0; }
+.miniatures img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: var(--rayon-petit);
+  background: var(--fond);
+}
+.miniatures .bouton { width: 100%; margin-top: 8px; padding: 0 8px; font-size: 20px; }
+
+
+/* ===== 7. Sport : plein écran, sans barre d'onglets ===== */
+.sport { max-width: 1400px; margin: 0 auto; padding: var(--espace); }
+.entete-sport {
+  display: grid;
+  grid-template-columns: auto 1fr auto; /* retour · titre centré · action */
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 32px;
+}
+.entete-sport h1 { margin: 0; text-align: center; overflow-wrap: anywhere; }
+.actions-sport { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 16px; }
+.bouton.grand { width: 100%; min-height: 120px; margin-bottom: var(--espace); font-size: 40px; }
+
+/* --- Tuiles (colocs, catégories, programmes) --- */
+.tuiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: var(--espace);
+  margin-bottom: 32px;
+}
+.tuile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 180px;
+  padding: var(--espace);
+  border-radius: var(--rayon);
+  background: var(--surface);
+  color: var(--texte);
+  font-size: 36px;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.tuile small { font-size: 22px; font-weight: 400; color: var(--discret); }
+.tuile.nouvelle { border: 2px dashed var(--bord); background: transparent; color: var(--accent); }
+details.tuile[open] form { width: 100%; font-size: 24px; font-weight: 400; }
+
+/* --- Programme : liste des exercices --- */
+.liste-exercices { margin: 0 0 32px; padding: 0; list-style: none; font-size: 32px; }
+.liste-exercices li {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--bord);
+}
+
+/* --- Formulaire de programme : une ligne par exercice, sur plusieurs lignes si l'écran est étroit --- */
+.exercice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--espace-petit);
+  padding: 16px 0;
+  border-bottom: 1px solid var(--bord);
+}
+.exercice > input { flex: 1 1 260px; }
+.formulaire .exercice label { flex: 0 0 110px; margin: 0; }
+.exercice-boutons { display: flex; gap: 8px; }
+.exercice-boutons .bouton { padding: 0 20px; }
+#ajouter-exercice { margin: 16px 0 32px; }
+
+/* --- Historique des séances --- */
+.historique { margin: 0; padding: 0; list-style: none; }
+.historique li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 0;
+  border-bottom: 1px solid var(--bord);
+  font-size: 28px;
+}
+
+
+/* ===== 8. Séance : un écran à la fois, très gros, lisible de loin ===== */
+.seance { padding: var(--espace); }
+.ecran {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--espace);
+  min-height: calc(100vh - 2 * var(--espace));
+  text-align: center;
+}
+.bouton.seance { min-height: 120px; min-width: 320px; font-size: 36px; }
+.bouton.enorme { width: min(900px, 100%); min-height: 200px; font-size: 64px; }
+.bouton.coin { position: absolute; top: 0; right: 0; min-width: 0; }
+.nom-exercice { margin: 0; font-size: 120px; line-height: 1.05; overflow-wrap: anywhere; }
+.serie { margin: 0; font-size: 56px; font-weight: 700; color: var(--accent); }
+.reps { margin: 0; font-size: 64px; }
+.ensuite { margin: 0; font-size: 32px; }
+#ecran-recap .liste-exercices,
+#ecran-recap .actions { width: min(900px, 100%); }
+#ecran-recap .liste-exercices { text-align: left; }
+
+/* --- Minuteur de repos : cercle SVG qui se vide, temps restant au centre --- */
+.minuteur { display: flex; align-items: center; gap: 48px; }
+.cercle-conteneur { position: relative; width: 440px; height: 440px; }
+.cercle { width: 100%; height: 100%; transform: rotate(-90deg); } /* départ en haut */
+.cercle circle { fill: none; stroke-width: 6; }
+.cercle-fond { stroke: var(--bord); }
+.cercle-reste {
+  stroke: var(--accent);
+  stroke-linecap: round;
+  stroke-dasharray: 100; /* pathLength="100" : le cercle fait « 100 » de long */
+  transition: stroke-dashoffset .2s linear;
+}
+.temps {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 130px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.temps-predefinis { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; }
+.temps-predefinis .bouton { min-width: 180px; }
+
+/* Fin du repos : l'écran clignote brièvement. */
+body.flash { animation: flash 1.2s; }
+@keyframes flash {
+  0%, 50% { background: var(--accent); }
+  25%, 75%, 100% { background: var(--fond); }
+}
+
+
+/* ===== 9. Petits écrans (téléphone) ===== */
+@media (max-width: 900px) {
+  h1 { font-size: 34px; }
+
+  /* Accueil : les zones s'empilent et la page défile, avec les tailles normales. */
+  :root { --u: 1px; }
+  .accueil {
+    height: auto;
+    min-height: 100vh;
+    overflow: visible;
+    grid-template-columns: minmax(0, 1fr); /* minmax(0, …) : un contenu long ne peut pas élargir la page */
+    grid-template-areas: "entete" "notes" "transports" "meteo";
+    gap: 32px;
+    padding: 16px;
+  }
+  .entete { grid-template-columns: 1fr; justify-items: center; gap: 16px; }
+  .raccourcis { justify-content: center; }
+  .heure { font-size: 96px; }
+  .date { font-size: 28px; }
+  .postits { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .transports { grid-auto-flow: row; }
+  .zone-meteo { flex-direction: column; align-items: stretch; gap: 24px; }
+  .meteo-jour { flex-wrap: wrap; flex-shrink: 1; gap: 12px 16px; }
+  .meteo-jour .icone { font-size: 56px; }
+  .meteo-temp { font-size: 48px; }
+  .meteo-semaine { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .meteo-semaine li { font-size: 16px; }
+  .pomodoro-ligne { flex-wrap: wrap; }
+  .pomodoro-temps { flex-basis: 100%; } /* le temps seul en haut, les boutons dessous */
+  #pomodoro-principal { flex: 1; }
+
+  /* Séance */
+  .nom-exercice { font-size: 64px; }
+  .serie, .reps { font-size: 40px; }
+  .bouton.enorme { min-height: 140px; font-size: 40px; }
+  .bouton.seance { min-width: 0; width: 100%; }
+  .bouton.coin { position: static; }
+  .minuteur { gap: var(--espace-petit); }
+  .minuteur .bouton.seance { width: auto; padding: 0 12px; font-size: 24px; }
+  .cercle-conteneur { width: 220px; height: 220px; }
+  .temps { font-size: 64px; }
+}
+
+
+/* ===== 10. Icônes météo : classes renvoyées par helpers.WeatherIcon ===== */
+/* Limitées à .icone : la div .ciel (fond de l'accueil) porte les mêmes classes. */
+.icone::before               { content: "❔"; }
+.icone.degage::before        { content: "☀️"; }
+.icone.nuageux::before       { content: "⛅"; }
+.icone.brouillard::before    { content: "🌫️"; }
+.icone.bruine::before        { content: "🌦️"; }
+.icone.pluie::before         { content: "🌧️"; }
+.icone.neige::before         { content: "❄️"; }
+.icone.averses::before       { content: "☔"; }
+.icone.averses-neige::before { content: "🌨️"; }
+.icone.orage::before         { content: "⛈️"; }

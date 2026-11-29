@@ -1,0 +1,5 @@
+# Données locales (post-it, réglages, photos...) : jamais dans git
+data/
+# Binaires compilés
+/flut-display
+*.exe
